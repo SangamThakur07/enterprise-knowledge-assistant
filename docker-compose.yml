@@ -1,0 +1,46 @@
+# docker-compose.yml defines MULTIPLE containers that run together as one
+# system, and can talk to each other by SERVICE NAME (e.g. the api
+# container can reach Postgres just by using "postgres" as the hostname -
+# Docker's internal networking handles the rest).
+#
+# Run:
+#   docker compose up --build
+#
+# Stop:
+#   docker compose down
+
+services:
+
+  api:
+    build: .                 # build using the Dockerfile in this folder
+    ports:
+      - "8000:8000"           # "host_port:container_port" - lets you reach it at localhost:8000
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}   # pulled from a .env file, never hardcoded
+      - DATABASE_URL=postgresql://raguser:ragpass@postgres:5432/ragdb
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:16-alpine     # official Postgres image, "alpine" = smaller size
+    environment:
+      - POSTGRES_USER=raguser
+      - POSTGRES_PASSWORD=ragpass
+      - POSTGRES_DB=ragdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # persists data even if the container restarts
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+# Named volume - without this, Postgres data would vanish every time you
+# ran "docker compose down" and back up again, since containers are
+# normally disposable/stateless by design.
+volumes:
+  postgres_data:

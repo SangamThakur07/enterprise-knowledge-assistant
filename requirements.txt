@@ -1,0 +1,11 @@
+groq
+langgraph
+langchain-core
+scikit-learn
+pandas
+fastapi
+uvicorn
+redis
+psycopg2-binary
+streamlit
+requests
