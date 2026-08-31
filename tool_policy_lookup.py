@@ -34,7 +34,12 @@ def _load_and_chunk_docs(docs_folder):
 
 _docs_folder = os.path.join(os.path.dirname(__file__), "docs")
 _chunk_store = _load_and_chunk_docs(_docs_folder)
-_vectorizer = TfidfVectorizer()
+# stop_words='english' filters out common filler words (is, the, of, what...)
+# before computing similarity. Without this, an irrelevant query like
+# "What is the capital of France?" can still score above the threshold
+# just from sharing words like "is"/"the"/"of" with the policy documents -
+# a real false-positive bug this test suite caught.
+_vectorizer = TfidfVectorizer(stop_words="english")
 _chunk_vectors = _vectorizer.fit_transform([c["text"] for c in _chunk_store])
 
 
