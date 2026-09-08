@@ -1,0 +1,290 @@
+/* ============================================================
+   DESIGN SYSTEM — Enterprise Knowledge Assistant
+   Blueprint/schematic aesthetic: this is engineering documentation,
+   not a SaaS marketing page.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --blueprint-900: #0D2438;
+  --blueprint-700: #1B3A5C;
+  --blueprint-600: #274C73;
+  --blueprint-line: #6FA8D4;
+  --blueprint-line-dim: rgba(111, 168, 212, 0.25);
+  --paper: #F3EFE4;
+  --paper-dim: #EAE4D4;
+  --ink: #16211F;
+  --ink-dim: #4A544F;
+  --amber: #D98F2B;
+  --amber-dim: rgba(217, 143, 43, 0.15);
+  --cyan-glow: #4FD8E8;
+  --cyan-glow-dim: rgba(79, 216, 232, 0.18);
+  --white: #FDFCF8;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: 'Source Serif 4', serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+
+/* ---------- CUSTOM CURSOR ---------- */
+/* Only applied on devices with a real mouse (not touch) - see JS check.
+   A small dot tracks the cursor exactly; a larger ring trails behind it
+   with a lag, and both grow/glow near interactive elements - this is
+   what makes the page feel like it's responding to you everywhere,
+   not just on specific hover targets. */
+body.has-custom-cursor, body.has-custom-cursor * { cursor: none !important; }
+
+#cursor-dot, #cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--amber);
+  transition: transform 0.15s var(--ease), background 0.2s var(--ease);
+}
+
+#cursor-ring {
+  width: 34px; height: 34px;
+  border: 1px solid var(--cyan-glow);
+  opacity: 0.6;
+  transition: width 0.25s var(--ease), height 0.25s var(--ease), opacity 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+body.cursor-hover #cursor-ring { width: 54px; height: 54px; opacity: 0.9; border-color: var(--amber); }
+body.cursor-hover #cursor-dot { transform: translate(-50%, -50%) scale(0); }
+
+/* ---------- MAGNETIC NODES (floating accents that react to proximity) ---------- */
+.magnetic-node {
+  position: absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan-glow);
+  opacity: 0.35;
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  pointer-events: none;
+}
+.magnetic-node.near {
+  opacity: 1;
+  box-shadow: 0 0 16px 4px var(--cyan-glow);
+}
+.tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear, box-shadow 0.2s var(--ease);
+  will-change: transform;
+}
+.tilt:hover {
+  box-shadow: 0 20px 50px -12px rgba(13, 36, 56, 0.35), 0 0 0 1px var(--cyan-glow-dim);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- BLUEPRINT GRID TEXTURE (dark sections) ---------- */
+.blueprint-bg {
+  background-color: var(--blueprint-900);
+  background-image:
+    linear-gradient(var(--blueprint-line-dim) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-line-dim) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Cursor-tracked ambient glow - updated via JS setting --mx/--my.
+   This is what makes the page feel alive on mouse movement, not just
+   isolated hover states on individual elements. */
+.blueprint-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(79, 216, 232, 0.10),
+    transparent 60%
+  );
+  pointer-events: none;
+  transition: background 0.05s linear;
+  z-index: 1;
+}
+
+.blueprint-bg > * { position: relative; z-index: 2; }
+
+/* ---------- NAV ---------- */
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 48px;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-mark {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-mark .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.blueprint-bg .nav-links a { color: rgba(253, 252, 248, 0.85); transition: color 0.15s var(--ease); }
+.blueprint-bg .nav-links a:hover { color: var(--cyan-glow); }
+.blueprint-bg .nav-mark { color: var(--white); }
+
+.nav-links a.current { color: var(--amber); }
+
+/* light-background nav variant */
+.site-nav.on-paper .nav-mark,
+.site-nav.on-paper .nav-links a { color: var(--ink); }
+.site-nav.on-paper .nav-links a:hover { color: var(--blueprint-700); }
+.site-nav.on-paper .nav-links a.current { color: var(--amber); }
+
+/* ---------- TYPE ---------- */
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; }
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--amber);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--amber);
+}
+
+/* ---------- BUTTONS ---------- */
+.btn {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 13px 26px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--amber);
+  color: var(--blueprint-900);
+  font-weight: 600;
+}
+.btn-primary:hover { background: #E8A03D; transform: translateY(-1px); }
+
+.btn-outline {
+  border-color: var(--blueprint-line);
+  color: var(--white);
+  background: transparent;
+}
+.btn-outline:hover { background: rgba(255,255,255,0.06); border-color: var(--white); }
+
+.btn-outline-dark {
+  border-color: var(--blueprint-700);
+  color: var(--blueprint-700);
+  background: transparent;
+}
+.btn-outline-dark:hover { background: var(--blueprint-700); color: var(--white); }
+
+/* ---------- BLUEPRINT PANEL (replaces generic 'cards') ---------- */
+.bp-panel {
+  border: 1px solid var(--blueprint-line-dim);
+  padding: 28px;
+  position: relative;
+}
+
+.bp-panel::before {
+  content: attr(data-tag);
+  position: absolute;
+  top: -10px;
+  left: 20px;
+  background: var(--blueprint-900);
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--blueprint-line);
+}
+
+.bp-panel.on-paper {
+  border-color: rgba(22, 33, 31, 0.15);
+}
+.bp-panel.on-paper::before {
+  background: var(--paper);
+  color: var(--ink-dim);
+}
+
+/* ---------- STAGE MARKER (legitimate sequence numbering) ---------- */
+.stage-marker {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ---------- SCROLL REVEAL ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* ---------- UTILITY ---------- */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 48px; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--ink-dim); }
+
+@media (max-width: 720px) {
+  .container { padding: 0 22px; }
+  .site-nav { padding: 18px 22px; }
+  .nav-links { gap: 18px; font-size: 0.72rem; }
+}

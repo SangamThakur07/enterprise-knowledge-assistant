@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture — Enterprise Knowledge Assistant</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .page-hero { padding: 60px 0 70px; }
+  .page-hero h1 { font-size: 2.6rem; color: var(--white); margin-bottom: 14px; }
+  .page-hero p { color: rgba(253,252,248,0.7); max-width: 560px; }
+
+  .content-section { padding: 80px 0; }
+  .content-section.alt { background: var(--paper-dim); }
+
+  .section-title { font-size: 1.9rem; margin-bottom: 40px; max-width: 600px; }
+
+  /* full diagram */
+  .diagram-wrap { background: var(--blueprint-900); padding: 40px; overflow-x: auto; }
+  .diagram-wrap svg { min-width: 780px; }
+
+  /* eval table */
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.85rem; }
+  th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid rgba(22,33,31,0.12); }
+  th { font-size: 0.72rem; color: var(--ink-dim); font-weight: 500; }
+  tr.highlight td { color: var(--amber); font-weight: 600; }
+
+  .finding-box {
+    border-left: 3px solid var(--amber);
+    padding: 18px 24px;
+    background: var(--amber-dim);
+    margin-top: 26px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  /* tool grid */
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .tool-grid .bp-panel h3 { font-size: 1.1rem; margin-bottom: 10px; }
+  .tool-grid .bp-panel p { font-size: 0.9rem; color: var(--ink-dim); line-height: 1.6; }
+  .tool-grid code { font-family: var(--mono); font-size: 0.78rem; background: var(--paper-dim); padding: 2px 6px; }
+
+  /* limitations */
+  .limitation {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid rgba(22,33,31,0.12);
+  }
+  .limitation:last-child { border-bottom: 1px solid rgba(22,33,31,0.12); }
+  .limitation .tag { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); }
+  .limitation p { font-size: 0.9rem; color: var(--ink-dim); line-height: 1.6; }
+
+  .stack-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stack-item {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 8px 16px;
+    border: 1px solid rgba(22,33,31,0.15);
+    background: var(--white);
+  }
+
+  footer {
+    padding: 32px 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-dim);
+    text-align: center;
+    border-top: 1px solid rgba(22,33,31,0.1);
+  }
+
+  @media (max-width: 780px) {
+    .tool-grid { grid-template-columns: 1fr; }
+    .limitation { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blueprint-bg">
+  <nav class="site-nav">
+    <div class="nav-mark"><span class="dot"></span>ENTERPRISE.KNOWLEDGE.ASSISTANT</div>
+    <div class="nav-links">
+      <a href="index.html">OVERVIEW</a>
+      <a href="architecture.html" class="current">ARCHITECTURE</a>
+      <a href="app.html">LAUNCH APP →</a>
+    </div>
+  </nav>
+  <div class="container page-hero">
+    <div class="section-label">SPEC 0.4 — TECHNICAL BREAKDOWN</div>
+    <h1>System architecture</h1>
+    <p>Every retrieval decision, tuning number, and known limitation — documented the way the system was actually built and debugged, not the way it looks in hindsight.</p>
+  </div>
+</div>
+
+<section class="content-section">
+  <div class="container">
+    <h2 class="section-title">fig.1 — full request pipeline</h2>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#6FA8D4"/>
+          </marker>
+        </defs>
+        <rect x="20" y="100" width="130" height="50" fill="none" stroke="#6FA8D4"/>
+        <text x="85" y="130" fill="#FDFCF8" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">CLIENT</text>
+
+        <line x1="150" y1="125" x2="190" y2="125" stroke="#6FA8D4" marker-end="url(#arr2)"/>
+
+        <rect x="192" y="100" width="140" height="50" fill="none" stroke="#D98F2B" stroke-width="1.4"/>
+        <text x="262" y="122" fill="#FDFCF8" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">FASTAPI</text>
+        <text x="262" y="138" fill="#D98F2B" font-family="IBM Plex Mono" font-size="8" text-anchor="middle">CORS + validation</text>
+
+        <line x1="332" y1="125" x2="372" y2="125" stroke="#6FA8D4" marker-end="url(#arr2)"/>
+
+        <rect x="374" y="60" width="150" height="130" fill="none" stroke="#6FA8D4"/>
+        <text x="449" y="80" fill="#6FA8D4" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">LANGGRAPH</text>
+        <rect x="390" y="94" width="118" height="34" fill="none" stroke="#FDFCF8" stroke-width="0.8"/>
+        <text x="449" y="115" fill="#FDFCF8" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">agent node</text>
+        <line x1="449" y1="128" x2="449" y2="144" stroke="#6FA8D4" marker-end="url(#arr2)"/>
+        <rect x="390" y="146" width="118" height="34" fill="none" stroke="#FDFCF8" stroke-width="0.8"/>
+        <text x="449" y="167" fill="#FDFCF8" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">tools node</text>
+
+        <line x1="524" y1="125" x2="564" y2="125" stroke="#6FA8D4" marker-end="url(#arr2)"/>
+
+        <rect x="566" y="100" width="140" height="50" fill="none" stroke="#6FA8D4"/>
+        <text x="636" y="122" fill="#FDFCF8" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">GROQ</text>
+        <text x="636" y="138" fill="#6FA8D4" font-family="IBM Plex Mono" font-size="8" text-anchor="middle">gpt-oss-120b</text>
+
+        <line x1="706" y1="125" x2="746" y2="125" stroke="#6FA8D4" marker-end="url(#arr2)"/>
+
+        <rect x="748" y="100" width="130" height="50" fill="none" stroke="#D98F2B" stroke-width="1.4"/>
+        <text x="813" y="130" fill="#FDFCF8" font-family="IBM Plex Mono" font-size="11" text-anchor="middle">RESPONSE</text>
+
+        <line x1="262" y1="150" x2="262" y2="200" stroke="#6FA8D4" stroke-dasharray="2,3" marker-end="url(#arr2)"/>
+        <text x="262" y="220" fill="#6FA8D4" font-family="IBM Plex Mono" font-size="8.5" text-anchor="middle">Redis — check cache</text>
+        <text x="262" y="232" fill="#6FA8D4" font-family="IBM Plex Mono" font-size="8.5" text-anchor="middle">before calling agent</text>
+
+        <line x1="813" y1="150" x2="813" y2="200" stroke="#6FA8D4" stroke-dasharray="2,3" marker-end="url(#arr2)"/>
+        <text x="813" y="220" fill="#6FA8D4" font-family="IBM Plex Mono" font-size="8.5" text-anchor="middle">Postgres — log</text>
+        <text x="813" y="232" fill="#6FA8D4" font-family="IBM Plex Mono" font-size="8.5" text-anchor="middle">Q&amp;A history</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="content-section alt">
+  <div class="container">
+    <h2 class="section-title">fig.2 — retrieval tuning sweep (Stage 1)</h2>
+    <table>
+      <thead>
+        <tr><th>CHUNK SIZE</th><th>OVERLAP</th><th>TOP-K</th><th># CHUNKS</th><th>TOP-1 ACC.</th><th>TOP-K ACC.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>15</td><td>5</td><td>1</td><td>69</td><td>100.0%</td><td>100.0%</td></tr>
+        <tr><td>30</td><td>6</td><td>3</td><td>32</td><td>94.4%</td><td>100.0%</td></tr>
+        <tr class="highlight"><td>60</td><td>12</td><td>3</td><td>19</td><td>94.4%</td><td>100.0%</td></tr>
+        <tr><td>100</td><td>20</td><td>3</td><td>15</td><td>94.4%</td><td>100.0%</td></tr>
+        <tr><td>200</td><td>40</td><td>1</td><td>11</td><td>88.9%</td><td>88.9%</td></tr>
+      </tbody>
+    </table>
+    <div class="finding-box">
+      <strong>Finding —</strong> smaller chunks improve top-1 precision (88.9% → 100%) but cost 6× more storage and less per-chunk context. Retrieving top-3 instead of top-1 recovers accuracy to 100% at every chunk size — the reason production retrieves multiple chunks, not just the best match. Chosen production config: <span class="mono">chunk_size=60, top_k=3</span> (highlighted row).
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <h2 class="section-title">fig.3 — the two agent tools</h2>
+    <div class="tool-grid">
+      <div class="bp-panel on-paper tilt" data-tag="TOOL 01">
+        <h3>calculate_remaining_leave</h3>
+        <p>Deterministic lookup + subtraction against <code>role_benefits.csv</code>. No LLM math — the model extracts <code>role</code> and <code>days_taken</code> from natural language, then hands off to plain Python for the actual calculation.</p>
+      </div>
+      <div class="bp-panel on-paper tilt" data-tag="TOOL 02">
+        <h3>lookup_policy</h3>
+        <p>TF-IDF retrieval (with English stopword filtering, added after a test caught a false-positive matching bug) across 4 document formats: TXT, PDF, DOCX, CSV — each parsed and chunked differently.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content-section alt">
+  <div class="container">
+    <h2 class="section-title">Known limitations</h2>
+
+    <div class="limitation">
+      <div class="tag">RETRIEVAL METHOD</div>
+      <p><code>lookup_policy</code> uses TF-IDF, not the sentence-transformers embeddings used in Stage 0/1's standalone pipeline. Keyword matching occasionally misses semantically related but differently-worded content — documented in the Stage 1 eval report's role/CSV confusion case.</p>
+    </div>
+    <div class="limitation">
+      <div class="tag">CITATION PRECISION</div>
+      <p>Citations include all retrieved chunks, not only chunks the LLM actually relied on for the final answer. A stricter fix would have the model explicitly report which sources it used.</p>
+    </div>
+    <div class="limitation">
+      <div class="tag">NO MEMORY</div>
+      <p>Each question is answered independently — the agent doesn't retain context from earlier questions in the same session.</p>
+    </div>
+    <div class="limitation">
+      <div class="tag">DEPLOYED CACHE/DB</div>
+      <p>The live Render deployment runs without connected Postgres/Redis instances — both are proven working in local Docker Compose; connecting managed instances on Render is a deliberately deferred next step.</p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <h2 class="section-title">Stack</h2>
+    <div class="stack-list">
+      <span class="stack-item">Python 3.11</span>
+      <span class="stack-item">FastAPI</span>
+      <span class="stack-item">LangGraph</span>
+      <span class="stack-item">Groq (gpt-oss-120b)</span>
+      <span class="stack-item">scikit-learn / TF-IDF</span>
+      <span class="stack-item">FAISS</span>
+      <span class="stack-item">sentence-transformers</span>
+      <span class="stack-item">pandas</span>
+      <span class="stack-item">PostgreSQL</span>
+      <span class="stack-item">Redis</span>
+      <span class="stack-item">Docker Compose</span>
+      <span class="stack-item">pytest</span>
+      <span class="stack-item">Render</span>
+    </div>
+  </div>
+</section>
+
+<footer>ENTERPRISE KNOWLEDGE ASSISTANT — ARCHITECTURE SPEC 0.4</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

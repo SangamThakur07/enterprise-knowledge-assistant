@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launch — Enterprise Knowledge Assistant</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  .app-nav { flex-shrink: 0; }
+
+  .app-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    background: var(--paper);
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar {
+    width: 280px;
+    background: var(--blueprint-900);
+    color: var(--white);
+    padding: 30px 26px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    background-image:
+      linear-gradient(var(--blueprint-line-dim) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blueprint-line-dim) 1px, transparent 1px);
+    background-size: 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 30%), rgba(79, 216, 232, 0.10), transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sidebar > * { position: relative; z-index: 2; }
+
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--blueprint-line);
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .doc-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 30px; }
+
+  .doc-item {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 9px 10px;
+    margin: 0 -10px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(253,252,248,0.85);
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .doc-item:hover { background: rgba(255,255,255,0.08); transform: translateX(3px); color: var(--white); }
+  .doc-item .marker { color: var(--amber); }
+
+  .tool-status {
+    margin-top: auto;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: rgba(253,252,248,0.65);
+    line-height: 1.7;
+    border-top: 1px solid var(--blueprint-line-dim);
+    padding-top: 20px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #6FBF7A;
+    margin-right: 7px;
+    position: relative;
+  }
+  .status-dot::after {
+    content: '';
+    position: absolute; inset: -3px;
+    border-radius: 50%;
+    background: #6FBF7A;
+    opacity: 0.4;
+    animation: pulse-ring 2.2s var(--ease) infinite;
+  }
+  @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(2.2); opacity: 0; } }
+
+  /* ---------- MAIN CHAT ---------- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .chat-header { padding: 22px 40px; border-bottom: 1px solid rgba(22,33,31,0.1); }
+  .chat-header h1 { font-size: 1.15rem; }
+  .chat-header p { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-dim); margin-top: 4px; }
+
+  .messages { flex: 1; overflow-y: auto; padding: 30px 40px; display: flex; flex-direction: column; gap: 20px; }
+
+  .empty-state { margin: auto; text-align: center; max-width: 420px; }
+  .empty-state .tag { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); margin-bottom: 14px; }
+  .empty-state h2 { font-size: 1.3rem; margin-bottom: 10px; }
+  .empty-state p { color: var(--ink-dim); font-size: 0.9rem; line-height: 1.6; }
+
+  .suggestion-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 9px 14px;
+    border: 1px solid rgba(22,33,31,0.15);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .chip:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(217,143,43,0.15); }
+
+  .msg-row { display: flex; max-width: 74%; animation: msg-in 0.4s var(--ease) both; }
+  .msg-row.user { align-self: flex-end; }
+  .msg-row.assistant { align-self: flex-start; }
+  @keyframes msg-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .bubble { padding: 14px 18px; font-size: 0.92rem; line-height: 1.6; }
+  .msg-row.user .bubble { background: var(--blueprint-700); color: var(--white); border-radius: 3px 3px 0 3px; }
+  .msg-row.assistant .bubble { background: var(--white); border: 1px solid rgba(22,33,31,0.12); border-radius: 3px 3px 3px 0; white-space: pre-wrap; }
+
+  .sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .source-pill {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    background: var(--amber-dim);
+    color: #8C5A1B;
+    opacity: 0;
+    animation: pill-in 0.3s var(--ease) forwards;
+  }
+  .source-pill:nth-child(1) { animation-delay: .05s; }
+  .source-pill:nth-child(2) { animation-delay: .15s; }
+  .source-pill:nth-child(3) { animation-delay: .25s; }
+  @keyframes pill-in { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: translateY(0); } }
+
+  .cache-flag { font-family: var(--mono); font-size: 0.65rem; color: var(--ink-dim); margin-top: 6px; }
+
+  .typing { display: flex; gap: 4px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-dim); animation: bounce 1.2s infinite ease-in-out; }
+  .typing span:nth-child(2) { animation-delay: .15s; }
+  .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); opacity:.4; } 30% { transform: translateY(-4px); opacity:1; } }
+
+  .input-area { padding: 20px 40px 28px; border-top: 1px solid rgba(22,33,31,0.1); }
+  .input-box { display: flex; align-items: center; background: var(--white); border: 1px solid rgba(22,33,31,0.15); padding: 6px 6px 6px 16px; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .input-box:focus-within { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-dim); }
+  .input-box input { flex: 1; border: none; outline: none; font-family: var(--sans); font-size: 0.92rem; padding: 10px 0; background: transparent; color: var(--ink); }
+  .send-btn { background: var(--blueprint-900); color: var(--white); border: none; padding: 10px 20px; font-family: var(--mono); font-size: 0.8rem; cursor: pointer; transition: background .2s var(--ease), transform .12s var(--ease); }
+  .send-btn:hover:not(:disabled) { background: var(--blueprint-700); }
+  .send-btn:active:not(:disabled) { transform: scale(0.94); }
+  .send-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .error-banner { font-family: var(--mono); font-size: 0.78rem; color: #A0442A; background: #FBEAE3; border: 1px solid #F0C9B8; padding: 10px 14px; margin-bottom: 12px; }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(22,33,31,0.15); }
+
+  @media (max-width: 780px) {
+    .sidebar { display: none; }
+    .messages, .chat-header, .input-area { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+</head>
+<body data-no-custom-cursor>
+
+<div class="blueprint-bg app-nav">
+  <nav class="site-nav">
+    <div class="nav-mark"><span class="dot"></span>ENTERPRISE.KNOWLEDGE.ASSISTANT</div>
+    <div class="nav-links">
+      <a href="index.html">OVERVIEW</a>
+      <a href="architecture.html">ARCHITECTURE</a>
+      <a href="app.html" class="current">APP</a>
+    </div>
+  </nav>
+</div>
+
+<div class="app-body">
+  <div class="sidebar">
+    <div class="sidebar-label">// INDEXED DOCUMENTS</div>
+    <ul class="doc-list">
+      <li class="doc-item"><span class="marker">◆</span>leave_policy.txt</li>
+      <li class="doc-item"><span class="marker">◆</span>expense_policy.txt</li>
+      <li class="doc-item"><span class="marker">◆</span>onboarding_guide.pdf</li>
+      <li class="doc-item"><span class="marker">◆</span>security_policy.docx</li>
+      <li class="doc-item"><span class="marker">◆</span>role_benefits.csv</li>
+    </ul>
+    <div class="sidebar-label">// ACTIVE TOOLS</div>
+    <ul class="doc-list">
+      <li class="doc-item"><span class="marker">▸</span>calculate_remaining_leave</li>
+      <li class="doc-item"><span class="marker">▸</span>lookup_policy</li>
+    </ul>
+    <div class="tool-status">
+      <span class="status-dot"></span>Connected — localhost:8000<br><br>
+      Every answer is grounded in the documents above and cites its source, or states it doesn't know.
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="chat-header">
+      <h1>Ask about company policy</h1>
+      <p>// leave · expenses · security · onboarding · role benefits</p>
+    </div>
+
+    <div class="messages" id="messages" style="position:relative;">
+      <div class="magnetic-node" style="top:12%; left:8%; background:var(--amber);"></div>
+      <div class="magnetic-node" style="top:75%; left:92%; background:var(--amber);"></div>
+      <div class="magnetic-node" style="top:20%; left:90%;"></div>
+      <div class="empty-state" id="emptyState">
+        <div class="tag">// READY</div>
+        <h2>What would you like to know?</h2>
+        <p>Answers are pulled directly from indexed documents, or the agent calculates from structured data — never guessed.</p>
+        <div class="suggestion-chips">
+          <div class="chip" onclick="askSuggestion(this)">How much sick leave do I get?</div>
+          <div class="chip" onclick="askSuggestion(this)">What's the WFH policy?</div>
+          <div class="chip" onclick="askSuggestion(this)">Team Lead leave days remaining after 5 taken?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div id="errorBanner"></div>
+      <div class="input-box">
+        <input type="text" id="questionInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">ASK →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "http://127.0.0.1:8000/ask";
+  const messagesDiv = document.getElementById("messages");
+  const input = document.getElementById("questionInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const emptyState = document.getElementById("emptyState");
+  const errorBanner = document.getElementById("errorBanner");
+
+  function askSuggestion(el) { input.value = el.textContent; sendMessage(); }
+
+  function addMessage(role, text, sources, cached) {
+    if (emptyState) emptyState.remove();
+    const row = document.createElement("div");
+    row.className = `msg-row ${role}`;
+    const bubble = document.createElement("div");
+    bubble.className = role === "assistant" ? "bubble tilt" : "bubble";
+    bubble.textContent = text;
+    row.appendChild(bubble);
+
+    // script.js's tilt setup runs once at page load and can't see bubbles
+    // created after that - so dynamically created assistant bubbles get
+    // their own tilt listener attached directly, here.
+    if (role === "assistant") {
+      bubble.addEventListener('mousemove', (e) => {
+        const rect = bubble.getBoundingClientRect();
+        const rotateX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -4;
+        const rotateY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 4;
+        bubble.style.transform = `perspective(600px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+      bubble.addEventListener('mouseleave', () => {
+        bubble.style.transform = 'perspective(600px) rotateX(0) rotateY(0)';
+      });
+    }
+
+    if (sources && sources.length) {
+      const sourcesDiv = document.createElement("div");
+      sourcesDiv.className = "sources";
+      sources.forEach(s => {
+        const pill = document.createElement("span");
+        pill.className = "source-pill";
+        pill.textContent = s;
+        sourcesDiv.appendChild(pill);
+      });
+      row.appendChild(sourcesDiv);
+    }
+    if (cached) {
+      const flag = document.createElement("div");
+      flag.className = "cache-flag";
+      flag.textContent = "// served from cache — no LLM call made";
+      row.appendChild(flag);
+    }
+
+    messagesDiv.appendChild(row);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  function addTyping() {
+    const row = document.createElement("div");
+    row.className = "msg-row assistant";
+    row.id = "typingRow";
+    row.innerHTML = `<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    messagesDiv.appendChild(row);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+  function removeTyping() { const r = document.getElementById("typingRow"); if (r) r.remove(); }
+
+  async function sendMessage() {
+    const question = input.value.trim();
+    if (!question) return;
+    errorBanner.innerHTML = "";
+    addMessage("user", question);
+    input.value = "";
+    sendBtn.disabled = true;
+    addTyping();
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
+      const data = await response.json();
+      removeTyping();
+      addMessage("assistant", data.answer, data.sources, data.cached);
+    } catch (err) {
+      removeTyping();
+      errorBanner.innerHTML = `<div class="error-banner">// Couldn't reach ${API_URL} — make sure "uvicorn api:app --reload" or "docker compose up" is running. (${err.message})</div>`;
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+  input.focus();
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
