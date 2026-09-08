@@ -243,7 +243,11 @@
 </div>
 
 <script>
-  const API_URL = "http://127.0.0.1:8000/ask";
+  // Relative path, not a hardcoded localhost URL - this way the SAME
+  // file works correctly whether it's opened via "uvicorn" locally or
+  // served live on Render, since it always calls whatever server is
+  // actually serving this page ("same origin"), not one fixed address.
+  const API_URL = "/ask";
   const messagesDiv = document.getElementById("messages");
   const input = document.getElementById("questionInput");
   const sendBtn = document.getElementById("sendBtn");
@@ -329,7 +333,7 @@
       addMessage("assistant", data.answer, data.sources, data.cached);
     } catch (err) {
       removeTyping();
-      errorBanner.innerHTML = `<div class="error-banner">// Couldn't reach ${API_URL} — make sure "uvicorn api:app --reload" or "docker compose up" is running. (${err.message})</div>`;
+      errorBanner.innerHTML = `<div class="error-banner">// Couldn't reach the backend — make sure "uvicorn api:app --reload" or "docker compose up" is running. (${err.message})</div>`;
     } finally {
       sendBtn.disabled = false;
       input.focus();

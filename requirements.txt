@@ -9,5 +9,6 @@ redis
 psycopg2-binary
 pytest
 httpx
+python-dotenv
 streamlit
 requests

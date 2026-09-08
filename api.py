@@ -13,6 +13,9 @@ Then test at:
   http://127.0.0.1:8000/docs   <- FastAPI's auto-generated interactive docs
 """
 
+from dotenv import load_dotenv
+load_dotenv()  # reads .env automatically - no more manually running "set GROQ_API_KEY=..." every session
+
 import os
 import json
 import hashlib
@@ -21,6 +24,7 @@ import psycopg2
 from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import List, Optional
 from agent import build_agent, ask_agent
@@ -142,13 +146,14 @@ class AnswerResponse(BaseModel):
     cached: bool = False
 
 
-@app.get("/")
+@app.get("/api/health")
 def health_check():
     """
     A simple endpoint to confirm the server is running at all.
     Real deployments almost always have a health check endpoint like
     this - load balancers and monitoring tools ping it to check the
-    service is alive.
+    service is alive. Moved off "/" so that path can serve the actual
+    landing page instead of a JSON blob.
     """
     return {
         "status": "ok",
@@ -156,6 +161,34 @@ def health_check():
         "cache_available": CACHE_AVAILABLE,
         "db_available": DB_AVAILABLE,
     }
+
+
+# ---------------------------------------------------------------------------
+# STATIC SITE - serving the 3-page showcase site from the same service.
+# This is what lets the live Render URL show the actual landing page
+# instead of just raw JSON - no separate hosting needed.
+# ---------------------------------------------------------------------------
+_site_dir = os.path.dirname(__file__)
+
+@app.get("/")
+def serve_landing():
+    return FileResponse(os.path.join(_site_dir, "index.html"))
+
+@app.get("/architecture.html")
+def serve_architecture():
+    return FileResponse(os.path.join(_site_dir, "architecture.html"))
+
+@app.get("/app.html")
+def serve_app():
+    return FileResponse(os.path.join(_site_dir, "app.html"))
+
+@app.get("/style.css")
+def serve_style():
+    return FileResponse(os.path.join(_site_dir, "style.css"), media_type="text/css")
+
+@app.get("/script.js")
+def serve_script():
+    return FileResponse(os.path.join(_site_dir, "script.js"), media_type="application/javascript")
 
 
 @app.post("/ask", response_model=AnswerResponse)
