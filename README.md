@@ -5,7 +5,8 @@ by retrieving from real company documents and citing its sources — built
 in four stages, from a manual no-framework RAG pipeline through to a
 live, containerized, deployed API.
 
-**Live demo:** https://enterprise-knowledge-assistant-6ldi.onrender.com/docs
+**Live demo:** https://enterprise-knowledge-assistant-6ldi.onrender.com/
+(interactive API docs at `/docs`, if you want to test endpoints directly)
 
 ## What this actually does
 
